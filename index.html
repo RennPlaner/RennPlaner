@@ -1,191 +1,142 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Rennen" />
-<meta name="theme-color" content="#0f0f0f" />
-<title>12h Rennen Planer</title>
-<link rel="manifest" href="manifest.json" />
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Rennen"/>
+<meta name="theme-color" content="#0f0f0f"/>
+<title>12h Rennen Planer v0.2</title>
+<link rel="manifest" href="manifest.json"/>
 <style>
-  :root {
-    --bg: #0f0f0f;
-    --bg2: #1a1a1a;
-    --bg3: #242424;
-    --border: #2e2e2e;
-    --text: #f0f0f0;
-    --text2: #888;
-    --text3: #555;
-    --accent: #e8ff47;
-    --accent-dim: #c8df27;
-    --lukas: #7B6EF6;
-    --frank: #34C98A;
-    --christian: #F97048;
-    --warn: #F97048;
-    --radius: 12px;
-    --radius-sm: 8px;
-    --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); overflow-x: hidden; }
-
-  /* LAYOUT */
-  #app { display: flex; flex-direction: column; height: 100dvh; max-width: 480px; margin: 0 auto; }
-  #header { padding: 14px 16px 10px; padding-top: calc(14px + env(safe-area-inset-top)); flex-shrink: 0; }
-  #content { flex: 1; overflow-y: auto; padding: 0 16px 16px; }
-  #nav { flex-shrink: 0; display: flex; background: var(--bg2); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom); }
-
-  /* HEADER */
-  .hdr-row { display: flex; align-items: center; justify-content: space-between; }
-  .hdr-title { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
-  .hdr-title span { color: var(--accent); }
-  .hdr-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
-  .team-badge { font-size: 12px; font-weight: 600; background: var(--bg3); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; color: var(--accent); letter-spacing: 0.05em; cursor: pointer; }
-
-  /* NAV */
-  .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 4px; font-size: 10px; color: var(--text3); background: none; border: none; cursor: pointer; gap: 4px; transition: color .15s; }
-  .nav-btn.active { color: var(--accent); }
-  .nav-icon { font-size: 20px; line-height: 1; }
-
-  /* VIEWS */
-  .view { display: none; }
-  .view.active { display: block; }
-
-  /* CARDS */
-  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; }
-  .card-lbl { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; font-weight: 600; }
-
-  /* STATS GRID */
-  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-  .stat-box { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; text-align: center; }
-  .stat-v { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
-  .stat-v.accent { color: var(--accent); }
-  .stat-l { font-size: 11px; color: var(--text2); margin-top: 3px; }
-
-  /* PROGRESS */
-  .prg-bg { background: var(--bg3); border-radius: 4px; height: 6px; overflow: hidden; margin: 6px 0 12px; }
-  .prg-fill { height: 6px; border-radius: 4px; background: var(--accent); transition: width .6s ease; }
-
-  /* RIDER ROW */
-  .rider-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
-  .rider-row:last-child { border-bottom: none; }
-  .av { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0; }
-  .ri { flex: 1; }
-  .rn { font-size: 14px; font-weight: 600; }
-  .rs { font-size: 12px; color: var(--text2); margin-top: 1px; }
-  .badge { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 600; }
-  .bon { background: rgba(52,201,138,.15); color: var(--frank); border: 1px solid rgba(52,201,138,.3); }
-  .bnx { background: rgba(123,110,246,.15); color: var(--lukas); border: 1px solid rgba(123,110,246,.3); }
-  .brs { background: var(--bg3); color: var(--text2); border: 1px solid var(--border); }
-  .bwn { background: rgba(249,112,72,.15); color: var(--warn); border: 1px solid rgba(249,112,72,.3); }
-
-  /* INPUTS */
-  input[type=text], input[type=number], input[type=time], select {
-    background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm);
-    color: var(--text); font-size: 15px; padding: 10px 12px; font-family: var(--font);
-    outline: none; transition: border-color .15s;
-  }
-  input:focus, select:focus { border-color: var(--accent); }
-  input[type=text]::placeholder { color: var(--text3); }
-  select option { background: var(--bg2); }
-
-  /* BUTTONS */
-  .btn-p { background: var(--accent); color: #0f0f0f; border: none; border-radius: var(--radius-sm); padding: 11px 16px; font-size: 15px; font-weight: 700; cursor: pointer; transition: opacity .15s; }
-  .btn-p:active { opacity: .8; }
-  .btn-s { background: var(--bg3); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; cursor: pointer; font-family: var(--font); transition: background .15s; }
-  .btn-s:active { background: var(--border); }
-  .btn-ghost { background: none; color: var(--text2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 5px 10px; font-size: 12px; cursor: pointer; font-family: var(--font); }
-  .btn-danger { color: var(--warn); border-color: rgba(249,112,72,.3); }
-
-  /* FORM ROWS */
-  .input-r { display: flex; gap: 8px; margin-bottom: 8px; }
-  .input-r input { flex: 1; }
-  .btn-row { display: flex; gap: 8px; }
-  .srow { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
-  .srow:last-child { border-bottom: none; }
-  .srow label { color: var(--text2); }
-
-  /* ALERTS */
-  .alert { border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-  .alert-warn { background: rgba(249,112,72,.1); border: 1px solid rgba(249,112,72,.25); color: var(--warn); }
-  .alert-info { background: rgba(232,255,71,.08); border: 1px solid rgba(232,255,71,.2); color: var(--accent); }
-  .alert-green { background: rgba(52,201,138,.1); border: 1px solid rgba(52,201,138,.25); color: var(--frank); }
-
-  /* BARS */
-  .bar-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
-  .bar-lbl { font-size: 13px; font-weight: 600; width: 70px; flex-shrink: 0; }
-  .bar-bg { flex: 1; background: var(--bg3); border-radius: 4px; height: 20px; overflow: hidden; position: relative; }
-  .bar-fill { height: 20px; border-radius: 4px; transition: width .5s ease; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; font-size: 11px; font-weight: 700; color: #0f0f0f; }
-  .bar-cnt { font-size: 13px; font-weight: 600; min-width: 36px; text-align: right; color: var(--text2); }
-
-  /* LAP LIST */
-  .lap-r { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
-  .lap-r:last-child { border-bottom: none; }
-  .lap-num { color: var(--text3); width: 22px; flex-shrink: 0; font-size: 12px; }
-  .lap-dbl { font-size: 10px; background: var(--bg3); border-radius: 4px; padding: 1px 4px; color: var(--text2); margin-left: -4px; }
-
-  /* HOME SCREEN */
-  #home { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60vh; text-align: center; }
-  .home-logo { font-size: 56px; margin-bottom: 16px; }
-  .home-title { font-size: 28px; font-weight: 800; letter-spacing: -1px; margin-bottom: 8px; }
-  .home-title span { color: var(--accent); }
-  .home-sub { font-size: 14px; color: var(--text2); margin-bottom: 32px; max-width: 280px; line-height: 1.5; }
-  .home-form { width: 100%; max-width: 320px; }
-  .divider { display: flex; align-items: center; gap: 12px; margin: 16px 0; }
-  .divider-line { flex: 1; height: 1px; background: var(--border); }
-  .divider-txt { font-size: 12px; color: var(--text3); }
-
-  /* ONLINE DOT */
-  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
-  .dot-green { background: var(--frank); box-shadow: 0 0 6px var(--frank); }
-  .dot-red { background: var(--warn); }
-  .dot-yellow { background: var(--accent); }
-
-  /* TEAM CODE DISPLAY */
-  .code-display { font-size: 32px; font-weight: 800; letter-spacing: 4px; color: var(--accent); text-align: center; padding: 16px; background: var(--bg3); border-radius: var(--radius-sm); border: 1px solid var(--border); margin-bottom: 8px; font-variant-numeric: tabular-nums; }
-
-  /* MODAL */
-  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
-  .modal { background: var(--bg2); border-radius: var(--radius) var(--radius) 0 0; padding: 20px 16px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); width: 100%; max-width: 480px; border-top: 1px solid var(--border); }
-  .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
-  .hidden { display: none !important; }
-
-  /* CONNECTING STATE */
-  .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  .section-sep { height: 1px; background: var(--border); margin: 12px 0; }
+:root{
+  --bg:#0f0f0f;--bg2:#1a1a1a;--bg3:#242424;--border:#2e2e2e;
+  --text:#f0f0f0;--text2:#888;--text3:#555;
+  --accent:#e8ff47;--warn:#F97048;--green:#34C98A;
+  --r0:#7B6EF6;--r1:#34C98A;--r2:#F97048;--r3:#60C8F5;--r4:#F7C948;
+  --radius:12px;--rsm:8px;
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Display','Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font);overflow-x:hidden}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto}
+#hdr{padding:14px 16px 10px;padding-top:calc(14px + env(safe-area-inset-top));flex-shrink:0}
+#content{flex:1;overflow-y:auto;padding:0 16px 16px}
+#nav{flex-shrink:0;display:flex;background:var(--bg2);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+.hdr-row{display:flex;align-items:center;justify-content:space-between}
+.hdr-title{font-size:20px;font-weight:700;letter-spacing:-.5px}
+.hdr-title span{color:var(--accent)}
+.hdr-ver{font-size:10px;color:var(--text3);margin-left:5px;vertical-align:middle;background:var(--bg3);padding:1px 5px;border-radius:4px;border:1px solid var(--border)}
+.hdr-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.team-badge{font-size:12px;font-weight:600;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 10px;color:var(--accent);letter-spacing:.05em;cursor:pointer}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 4px;font-size:10px;color:var(--text3);background:none;border:none;cursor:pointer;gap:3px;transition:color .15s}
+.nav-btn.active{color:var(--accent)}
+.nav-icon{font-size:18px;line-height:1}
+.view{display:none}.view.active{display:block}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px}
+.card-lbl{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;font-weight:600}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.stat-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--rsm);padding:12px;text-align:center}
+.stat-v{font-size:21px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.stat-v.ac{color:var(--accent)}
+.stat-l{font-size:11px;color:var(--text2);margin-top:3px}
+.prg-bg{background:var(--bg3);border-radius:4px;height:6px;overflow:hidden;margin:6px 0 12px}
+.prg-fill{height:6px;border-radius:4px;background:var(--accent);transition:width .6s ease}
+.rider-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.rider-row:last-child{border-bottom:none}
+.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.ri{flex:1}
+.rn{font-size:14px;font-weight:600}
+.rs{font-size:12px;color:var(--text2);margin-top:2px}
+.badge{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600}
+.bon{background:rgba(52,201,138,.15);color:var(--green);border:1px solid rgba(52,201,138,.3)}
+.bnx{background:rgba(123,110,246,.15);color:var(--r0);border:1px solid rgba(123,110,246,.3)}
+.bwn{background:rgba(249,112,72,.15);color:var(--warn);border:1px solid rgba(249,112,72,.3)}
+.brs{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+input[type=text],input[type=number],input[type=time],select{
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--rsm);
+  color:var(--text);font-size:15px;padding:10px 12px;font-family:var(--font);outline:none;transition:border-color .15s}
+input:focus,select:focus{border-color:var(--accent)}
+input::placeholder{color:var(--text3)}
+select option{background:var(--bg2)}
+.btn-p{background:var(--accent);color:#0f0f0f;border:none;border-radius:var(--rsm);padding:11px 16px;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .15s;font-family:var(--font)}
+.btn-p:active{opacity:.8}
+.btn-s{background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:var(--rsm);padding:10px 14px;font-size:14px;cursor:pointer;font-family:var(--font)}
+.btn-ghost{background:none;color:var(--text2);border:1px solid var(--border);border-radius:var(--rsm);padding:6px 12px;font-size:13px;cursor:pointer;font-family:var(--font)}
+.btn-danger{color:var(--warn)!important;border-color:rgba(249,112,72,.3)!important}
+.input-r{display:flex;gap:8px;margin-bottom:8px}
+.btn-row{display:flex;gap:8px}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
+.srow:last-child{border-bottom:none}
+.srow label{color:var(--text2);font-size:13px}
+.alert{border-radius:var(--rsm);padding:10px 14px;font-size:13px;display:flex;align-items:center;gap:10px;margin-top:8px}
+.al-warn{background:rgba(249,112,72,.1);border:1px solid rgba(249,112,72,.25);color:var(--warn)}
+.al-info{background:rgba(232,255,71,.08);border:1px solid rgba(232,255,71,.2);color:var(--accent)}
+.al-green{background:rgba(52,201,138,.1);border:1px solid rgba(52,201,138,.25);color:var(--green)}
+.al-blue{background:rgba(96,200,245,.1);border:1px solid rgba(96,200,245,.25);color:#60C8F5}
+.bar-row{display:flex;align-items:center;gap:8px;margin:5px 0}
+.bar-lbl{font-size:13px;font-weight:600;width:72px;flex-shrink:0}
+.bar-bg{flex:1;background:var(--bg3);border-radius:4px;height:20px;overflow:hidden}
+.bar-fill{height:20px;border-radius:4px;transition:width .5s ease;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:11px;font-weight:700;color:#0f0f0f;min-width:4px}
+.bar-cnt{font-size:12px;font-weight:600;min-width:34px;text-align:right;color:var(--text2)}
+.lap-r{display:flex;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}
+.lap-r:last-child{border-bottom:none}
+#home{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:65vh;text-align:center}
+.home-logo{font-size:54px;margin-bottom:14px}
+.home-title{font-size:26px;font-weight:800;letter-spacing:-1px;margin-bottom:8px}
+.home-title span{color:var(--accent)}
+.home-sub{font-size:14px;color:var(--text2);margin-bottom:28px;max-width:280px;line-height:1.5}
+.home-form{width:100%;max-width:320px}
+.divider{display:flex;align-items:center;gap:12px;margin:14px 0}
+.divider-line{flex:1;height:1px;background:var(--border)}
+.divider-txt{font-size:12px;color:var(--text3)}
+.code-display{font-size:30px;font-weight:800;letter-spacing:4px;color:var(--accent);text-align:center;padding:14px;background:var(--bg3);border-radius:var(--rsm);border:1px solid var(--border);margin-bottom:8px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--bg2);border-radius:var(--radius) var(--radius) 0 0;padding:20px 16px;padding-bottom:calc(20px + env(safe-area-inset-bottom));width:100%;max-width:480px;border-top:1px solid var(--border);max-height:88vh;overflow-y:auto}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:14px}
+.modal-sub{font-size:11px;color:var(--text3);margin-bottom:6px;margin-top:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.hidden{display:none!important}
+.cond-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cond-chip{font-size:12px;padding:5px 10px;border-radius:20px;border:1px solid var(--border);cursor:pointer;background:var(--bg3);color:var(--text2);transition:all .15s;user-select:none}
+.cond-chip.active{background:rgba(232,255,71,.12);border-color:var(--accent);color:var(--accent)}
+.countdown-big{font-size:38px;font-weight:800;letter-spacing:-1px;color:var(--accent);font-variant-numeric:tabular-nums;text-align:center;padding:10px 0 2px}
+.countdown-lbl{font-size:12px;color:var(--text2);text-align:center;margin-bottom:8px}
+.wi-over{background:rgba(249,112,72,.15);color:var(--warn);font-size:11px;padding:2px 7px;border-radius:20px;font-weight:600}
+.wi-ok{background:rgba(52,201,138,.15);color:var(--green);font-size:11px;padding:2px 7px;border-radius:20px;font-weight:600}
+.wi-under{background:rgba(96,200,245,.15);color:#60C8F5;font-size:11px;padding:2px 7px;border-radius:20px;font-weight:600}
+.weight-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)}
+.weight-row:last-child{border-bottom:none}
+.weight-name{font-size:13px;font-weight:600;width:70px;flex-shrink:0}
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="header">
+  <div id="hdr">
     <div class="hdr-row">
       <div>
-        <div class="hdr-title">12h <span>Rennen</span></div>
-        <div class="hdr-sub" id="hdr-sub">Lade...</div>
+        <div class="hdr-title">12h <span>Rennen</span><span class="hdr-ver">v0.2</span></div>
+        <div class="hdr-sub" id="hdr-sub">Wähle ein Team</div>
       </div>
-      <div id="team-code-btn" class="team-badge hidden" onclick="showCodeModal()">— —</div>
+      <div id="team-code-btn" class="team-badge hidden" onclick="showCodeModal()">– –</div>
     </div>
   </div>
 
   <div id="content">
-    <!-- HOME / JOIN -->
+    <!-- HOME -->
     <div id="view-home" class="view active">
       <div id="home">
         <div class="home-logo">🚵</div>
         <div class="home-title">12h <span>Rennen</span></div>
         <div class="home-sub">Erstelle ein Team oder tritt einem bestehenden Team bei.</div>
         <div class="home-form">
-          <button class="btn-p" style="width:100%;margin-bottom:10px;" onclick="showCreateModal()">Neues Team erstellen</button>
-          <div class="divider"><div class="divider-line"></div><div class="divider-txt">oder</div><div class="divider-line"></div></div>
+          <button class="btn-p" style="width:100%;margin-bottom:10px" onclick="showCreateModal()">Neues Team erstellen</button>
+          <div class="divider"><div class="divider-line"></div><div class="divider-txt">oder beitreten</div><div class="divider-line"></div></div>
           <div class="input-r" style="margin-bottom:0">
-            <input type="text" id="join-code-input" placeholder="Team-Code z.B. MTB-4829" style="flex:1;text-transform:uppercase" maxlength="8" />
+            <input type="text" id="join-input" placeholder="Team-Code z.B. ABK-537" style="flex:1;text-transform:uppercase" maxlength="8"/>
             <button class="btn-s" onclick="joinTeam()">Beitreten</button>
           </div>
-          <div id="join-error" class="alert alert-warn hidden" style="margin-top:8px">⚠️ Team nicht gefunden.</div>
+          <div id="join-err" class="alert al-warn hidden" style="margin-top:8px">⚠️ Team nicht gefunden.</div>
         </div>
       </div>
     </div>
@@ -194,7 +145,7 @@
     <div id="view-live" class="view">
       <div class="stats-grid">
         <div class="stat-box"><div class="stat-v" id="s-laps">0</div><div class="stat-l">Runden</div></div>
-        <div class="stat-box"><div class="stat-v accent" id="s-clock">--:--</div><div class="stat-l">Uhrzeit</div></div>
+        <div class="stat-box"><div class="stat-v ac" id="s-clock">--:--</div><div class="stat-l">Uhrzeit</div></div>
         <div class="stat-box"><div class="stat-v" id="s-el">0h 0m</div><div class="stat-l">Vergangen</div></div>
         <div class="stat-box"><div class="stat-v" id="s-rem">12h 0m</div><div class="stat-l">Verbleibend</div></div>
       </div>
@@ -202,22 +153,24 @@
 
       <div class="card">
         <div class="card-lbl">Auf der Strecke</div>
-        <div class="rider-row">
+        <div class="rider-row" style="border-bottom:none;padding-bottom:2px">
           <div class="av" id="c-av"></div>
           <div class="ri"><div class="rn" id="c-nm">–</div><div class="rs" id="c-sb">–</div></div>
           <span class="badge bon">On Track</span>
         </div>
+        <div class="countdown-big" id="countdown">–:––</div>
+        <div class="countdown-lbl" id="countdown-lbl">noch keine Runden</div>
       </div>
 
       <div class="card">
         <div class="card-lbl">Runde eintragen</div>
         <div class="input-r">
-          <input type="text" id="lap-input" placeholder="mm:ss  z.B. 17:32" maxlength="6" style="flex:1" />
-          <select id="lap-rider" style="flex:0.9">
-            <option value="">Auto</option>
-          </select>
+          <input type="text" id="lap-input" placeholder="mm:ss  z.B. 17:32" maxlength="6" style="flex:1"/>
+          <select id="lap-rider" style="flex:0.9"></select>
         </div>
-        <div class="btn-row">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600">Bedingungen (optional)</div>
+        <div class="cond-row" id="cond-chips"></div>
+        <div class="btn-row" style="margin-top:10px">
           <button class="btn-p" style="flex:1" onclick="addLap(false)">+ Eintragen</button>
           <button class="btn-s" onclick="addLap(true)">Doppelrunde</button>
         </div>
@@ -225,28 +178,29 @@
 
       <div class="card">
         <div class="card-lbl">Nächste Ablösung</div>
-        <div class="rider-row">
+        <div class="rider-row" style="border-bottom:none">
           <div class="av" id="n-av"></div>
           <div class="ri"><div class="rn" id="n-nm">–</div><div class="rs" id="n-sb">–</div></div>
           <span class="badge bnx">Nächster</span>
         </div>
-        <div id="alarm-box" class="alert alert-warn hidden">⏰ <span id="alarm-txt">Bereit machen!</span></div>
+        <div id="alarm-box" class="alert al-warn hidden">⏰ <span id="alarm-txt"></span></div>
       </div>
 
-      <div id="last-warn" class="alert alert-warn hidden" style="margin-bottom:10px">🏁 <span id="last-txt"></span></div>
-      <div id="sync-status" class="alert alert-info hidden" style="margin-bottom:10px"><span class="spinner"></span> Synchronisiere...</div>
+      <div id="last-warn" class="alert al-warn hidden" style="margin-bottom:10px">🏁 <span id="last-txt"></span></div>
+      <div id="sug-warn" class="alert al-blue hidden" style="margin-bottom:10px">💡 <span id="sug-txt"></span></div>
     </div>
 
     <!-- STATS -->
     <div id="view-stats" class="view">
       <div class="card">
-        <div class="card-lbl">Prognose</div>
-        <div id="diag-box" class="alert alert-info" style="margin-bottom:12px">📊 Noch keine Runden.</div>
-        <div id="diag-detail" style="font-size:13px;color:var(--text2);line-height:1.7"></div>
+        <div class="card-lbl">Rennen-Prognose</div>
+        <div id="diag-box" class="alert al-info" style="margin-bottom:10px">📊 Noch keine Runden.</div>
+        <div id="diag-detail" style="font-size:13px;color:var(--text2);line-height:1.9"></div>
       </div>
       <div class="card">
-        <div class="card-lbl">Gefahrene Runden</div>
+        <div class="card-lbl">Gefahrene Runden &amp; Anteil-Soll</div>
         <div id="rider-bars"></div>
+        <div id="weight-status" style="margin-top:10px"></div>
       </div>
       <div class="card">
         <div class="card-lbl">Prognose verbleibende Runden</div>
@@ -255,6 +209,10 @@
       <div class="card">
         <div class="card-lbl">Durchschnittszeiten</div>
         <div id="avg-rows"></div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">Pausenzeiten</div>
+        <div id="pause-rows"></div>
       </div>
     </div>
 
@@ -270,14 +228,20 @@
     <div id="view-cfg" class="view">
       <div class="card">
         <div class="card-lbl">Rennen</div>
-        <div class="srow"><label>Rennstart</label><input type="time" id="cfg-start" value="08:00" style="width:95px" /></div>
-        <div class="srow"><label>Renndauer (Std.)</label><input type="number" id="cfg-dur" value="12" min="1" max="24" style="width:60px;text-align:right" /></div>
-        <div class="srow"><label>Alarm vor Wechsel (Min.)</label><input type="number" id="cfg-alarm" value="5" min="1" max="20" style="width:60px;text-align:right" /></div>
+        <div class="srow"><label>Rennstart</label><input type="time" id="cfg-start" value="08:00" style="width:95px"/></div>
+        <div class="srow"><label>Renndauer (Std.)</label><input type="number" id="cfg-dur" value="12" min="1" max="24" style="width:58px;text-align:right"/></div>
+        <div class="srow"><label>Alarm vor Wechsel (Min.)</label><input type="number" id="cfg-alarm" value="5" min="1" max="20" style="width:58px;text-align:right"/></div>
+      </div>
+      <div class="card">
+        <div class="card-lbl">Fahrer-Gewichtung</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.5">Anteil in % und geschätzte Rundenzeit. Die App schlägt vor wer als Nächstes dran ist.</div>
+        <div id="weight-cfg-rows"></div>
+        <div id="weight-sum-warn" class="alert al-warn hidden" style="margin-top:8px">⚠️ Summe muss 100% ergeben.</div>
       </div>
       <div class="card">
         <div class="card-lbl">Team</div>
         <div id="team-info-rows"></div>
-        <button class="btn-ghost" style="width:100%;margin-top:10px" onclick="showCodeModal()">Team-Code anzeigen / teilen</button>
+        <button class="btn-ghost" style="width:100%;margin-top:10px" onclick="showCodeModal()">Team-Code teilen</button>
       </div>
       <div class="card">
         <div class="card-lbl">Gefährliche Zone</div>
@@ -295,18 +259,20 @@
   </div>
 </div>
 
-<!-- MODALS -->
+<!-- MODAL CREATE -->
 <div id="modal-create" class="modal-overlay hidden">
   <div class="modal">
     <div class="modal-title">Neues Team erstellen</div>
-    <div style="margin-bottom:12px">
-      <div style="font-size:12px;color:var(--text2);margin-bottom:6px">Fahrer (in Startreihenfolge)</div>
-      <div style="display:flex;flex-direction:column;gap:6px">
-        <input type="text" id="r1" placeholder="Fahrer 1 (startet zuerst)" style="width:100%" value="Lukas" />
-        <input type="text" id="r2" placeholder="Fahrer 2" style="width:100%" value="Frank" />
-        <input type="text" id="r3" placeholder="Fahrer 3" style="width:100%" value="Christian" />
-      </div>
+    <div class="modal-sub">Fahrer (Startreihenfolge)</div>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:4px">
+      <input type="text" id="r0" placeholder="Fahrer 1 (startet zuerst)" style="width:100%" value="Lukas"/>
+      <input type="text" id="r1i" placeholder="Fahrer 2" style="width:100%" value="Frank"/>
+      <input type="text" id="r2i" placeholder="Fahrer 3 (optional)" style="width:100%" value="Christian"/>
+      <input type="text" id="r3i" placeholder="Fahrer 4 (optional)" style="width:100%"/>
     </div>
+    <div class="modal-sub">Gewichtung &amp; Ø-Rundenzeit</div>
+    <div id="modal-weight-rows" style="margin-bottom:14px"></div>
+    <div id="create-sum-warn" class="alert al-warn hidden" style="margin-bottom:10px">⚠️ Summe der Anteile muss 100% ergeben.</div>
     <div class="btn-row">
       <button class="btn-s" style="flex:1" onclick="closeModal('modal-create')">Abbrechen</button>
       <button class="btn-p" style="flex:2" onclick="createTeam()">Team erstellen</button>
@@ -314,462 +280,418 @@
   </div>
 </div>
 
+<!-- MODAL CODE -->
 <div id="modal-code" class="modal-overlay hidden">
   <div class="modal">
     <div class="modal-title">Team-Code</div>
-    <div class="code-display" id="modal-code-display">– – – –</div>
-    <div style="font-size:13px;color:var(--text2);text-align:center;margin-bottom:16px">Teile diesen Code mit deinen Teamkollegen.</div>
+    <div class="code-display" id="modal-code-display">– – –</div>
+    <div style="font-size:13px;color:var(--text2);text-align:center;margin-bottom:16px">Teile diesen Code mit deinen Teamkollegen, damit sie der App beitreten können.</div>
     <button class="btn-p" style="width:100%;margin-bottom:8px" onclick="shareCode()">📤 Code teilen</button>
     <button class="btn-s" style="width:100%" onclick="closeModal('modal-code')">Schließen</button>
   </div>
 </div>
 
-<!-- Firebase -->
 <script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getDatabase, ref, set, get, onValue, update, remove } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import{getDatabase,ref,set,get,onValue,update,remove}from'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
 
-const firebaseConfig = {
-  apiKey: "AIzaSyB5ZGyVR0vi_SxH9RlL8itmhDd62pcz_CA",
-  authDomain: "rennen-planer.firebaseapp.com",
-  databaseURL: "https://rennen-planer-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "rennen-planer",
-  storageBucket: "rennen-planer.firebasestorage.app",
-  messagingSenderId: "262156653017",
-  appId: "1:262156653017:web:889d6017e0deda2220c9c8"
-};
+const FB_CFG={apiKey:"AIzaSyB5ZGyVR0vi_SxH9RlL8itmhDd62pcz_CA",authDomain:"rennen-planer.firebaseapp.com",databaseURL:"https://rennen-planer-default-rtdb.europe-west1.firebasedatabase.app",projectId:"rennen-planer",storageBucket:"rennen-planer.firebasestorage.app",messagingSenderId:"262156653017",appId:"1:262156653017:web:889d6017e0deda2220c9c8"};
+const fbApp=initializeApp(FB_CFG);
+const db=getDatabase(fbApp);
 
-const fbApp = initializeApp(firebaseConfig);
-const db = getDatabase(fbApp);
+const RCOLS=['#7B6EF6','#34C98A','#F97048','#60C8F5','#F7C948'];
+const CONDITIONS=[{id:'sun',label:'☀️ Trocken'},{id:'wet',label:'🌧️ Nass'},{id:'mud',label:'🟫 Matsch'},{id:'night',label:'🌙 Nacht'},{id:'heat',label:'🥵 Hitze'},{id:'wind',label:'💨 Wind'}];
 
-// ── STATE ─────────────────────────────────────────────────────────────────
-let teamCode = localStorage.getItem('teamCode') || null;
-let teamData = null;
-let laps = [];
-let currIdx = 0;
-let unsubscribe = null;
+let teamCode=localStorage.getItem('teamCode')||null;
+let teamData=null,laps=[],currIdx=0,unsub=null;
+let activeConds=new Set();
+let notifGranted=false,notifSentForLap=-1;
 
-const RCOLS = ['#7B6EF6','#34C98A','#F97048'];
-
-// ── UTILS ─────────────────────────────────────────────────────────────────
-function genCode() {
-  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-  const nums = '23456789';
-  return [0,1,2].map(()=>letters[Math.floor(Math.random()*letters.length)]).join('') + '-' +
-         [0,1,2].map(()=>nums[Math.floor(Math.random()*nums.length)]).join('');
-}
-function fmtSecs(s) {
-  const m = Math.floor(s/60), sec = Math.round(s%60);
-  return m+':'+String(sec).padStart(2,'0');
-}
-function fmtHHMM(ms) {
-  const d = new Date(ms);
-  return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
-}
-function fmtDur(ms) {
-  const h = Math.floor(ms/3600000), m = Math.floor((ms%3600000)/60000);
-  return h > 0 ? h+'h '+m+'m' : m+' Min.';
-}
-function parseLap(s) {
-  s = s.trim();
-  if (s.includes(':')) { const [a,b] = s.split(':'); return (parseInt(a)||0)*60+(parseFloat(b)||0); }
-  return parseFloat(s)*60||0;
-}
-function totalSecs() { return laps.reduce((a,l)=>a+l.secs,0); }
-function avgFor(name) {
-  const r = laps.filter(l=>l.rider===name);
-  return r.length ? r.reduce((a,l)=>a+l.secs,0)/r.length : null;
-}
-function globalAvg() { return laps.length ? totalSecs()/laps.length : null; }
-function getCfg() {
-  const t = document.getElementById('cfg-start').value || '08:00';
-  const [h,m] = t.split(':').map(Number);
-  const dur = (parseInt(document.getElementById('cfg-dur').value)||12)*3600000;
-  const alarm = parseInt(document.getElementById('cfg-alarm').value)||5;
-  const now = new Date();
-  const start = new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,m,0,0);
-  return { startMs: start.getTime(), durationMs: dur, alarmMin: alarm };
-}
-function riders() { return teamData?.riders || ['Lukas','Frank','Christian']; }
-function riderColor(name) {
-  const idx = riders().indexOf(name);
-  return RCOLS[idx] || '#888';
-}
-function riderInitials(name) { return name.substring(0,2).toUpperCase(); }
-function riderAvStyle(name) {
-  const col = riderColor(name);
-  return `background:${col}22;color:${col};border:1px solid ${col}44`;
+// ── UTILS ──────────────────────────────────────────────────────────────────
+function genCode(){const L='ABCDEFGHJKLMNPQRSTUVWXYZ',N='23456789';return[0,1,2].map(()=>L[Math.random()*L.length|0]).join('')+'-'+[0,1,2].map(()=>N[Math.random()*N.length|0]).join('');}
+function fmtSecs(s){return Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0')}
+function fmtHHMM(ms){const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function fmtDur(ms){const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000);return h>0?h+'h '+m+'m':m+' Min.'}
+function fmtCountdown(s){if(s<=0)return'0:00';return Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0')}
+function parseLap(s){s=s.trim();if(s.includes(':'))return(parseInt(s)||0)*60+(parseFloat(s.split(':')[1])||0);return parseFloat(s)*60||0;}
+function totalLapSecs(){return laps.reduce((a,l)=>a+l.secs,0)}
+function avgFor(name,cond){let r=laps.filter(l=>l.rider===name);if(cond)r=r.filter(l=>l.conds&&l.conds.includes(cond));return r.length?r.reduce((a,l)=>a+l.secs,0)/r.length:null;}
+function globalAvg(){return laps.length?totalLapSecs()/laps.length:null}
+function riders(){return teamData?.riders||[]}
+function weights(){return teamData?.weights||{}}
+function expSecs(){return teamData?.expectedSecs||{}}
+function riderCol(name){const i=riders().indexOf(name);return RCOLS[i]||'#888'}
+function riderInit(name){return name.substring(0,2).toUpperCase()}
+function avStyle(name){const c=riderCol(name);return`width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;background:${c}22;color:${c};border:1px solid ${c}44`}
+function getCfg(){
+  const t=document.getElementById('cfg-start').value||'08:00';
+  const[h,m]=t.split(':').map(Number);
+  const dur=(parseInt(document.getElementById('cfg-dur').value)||12)*3600000;
+  const alarm=parseInt(document.getElementById('cfg-alarm').value)||5;
+  const now=new Date();
+  return{startMs:new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,m,0,0).getTime(),durationMs:dur,alarmMin:alarm};
 }
 
-// ── MODAL HELPERS ─────────────────────────────────────────────────────────
-window.showCreateModal = () => document.getElementById('modal-create').classList.remove('hidden');
-window.closeModal = id => document.getElementById(id).classList.add('hidden');
-window.showCodeModal = () => {
-  document.getElementById('modal-code-display').textContent = teamCode || '–';
-  document.getElementById('modal-code').classList.remove('hidden');
-};
-window.shareCode = () => {
-  const txt = `12h Rennen Team-Code: ${teamCode}\nÖffne die App und gib diesen Code ein um beizutreten.`;
-  if (navigator.share) navigator.share({ title: '12h Rennen', text: txt });
-  else { navigator.clipboard?.writeText(teamCode); alert('Code kopiert: '+teamCode); }
-};
+// ── LIVE COUNTDOWN ─────────────────────────────────────────────────────────
+function getLiveCountdown(){
+  if(!laps.length)return null;
+  const{startMs}=getCfg();
+  const curr=riders()[currIdx]||riders()[0];
+  const lapsBefore=laps.slice(0,-1).reduce((a,l)=>a+l.secs,0);
+  const lapStartWall=startMs+lapsBefore*1000;
+  const estDur=avgFor(curr)||expSecs()[curr]||(globalAvg()||17*60);
+  const etaWall=lapStartWall+estDur*1000;
+  return{secsLeft:(etaWall-Date.now())/1000,etaWall,estDur,curr};
+}
 
-// ── TEAM CREATE / JOIN ────────────────────────────────────────────────────
-window.createTeam = async () => {
-  const r1 = document.getElementById('r1').value.trim();
-  const r2 = document.getElementById('r2').value.trim();
-  const r3 = document.getElementById('r3').value.trim();
-  if (!r1) return;
-  const riderList = [r1, r2, r3].filter(Boolean);
-  const code = genCode();
-  const data = {
-    riders: riderList,
-    laps: {},
-    currIdx: 0,
-    createdAt: Date.now(),
-    cfg: { startHHMM: '08:00', durationH: 12, alarmMin: 5 }
-  };
-  await set(ref(db, 'teams/'+code), data);
-  closeModal('modal-create');
-  await connectToTeam(code);
-};
+// ── NOTIFICATIONS ──────────────────────────────────────────────────────────
+async function requestNotif(){if(!('Notification'in window))return;const p=await Notification.requestPermission();notifGranted=p==='granted';}
+function checkAlarm(secsLeft,alarmMin){
+  if(!notifGranted||secsLeft>alarmMin*60||notifSentForLap===laps.length)return;
+  notifSentForLap=laps.length;
+  const nxt=riders()[(currIdx+1)%riders().length];
+  new Notification('🚵 Ablösung!',{body:`${nxt}: jetzt bereit machen! Ankunft in ~${Math.round(secsLeft/60)} Min.`});
+}
 
-window.joinTeam = async () => {
-  const code = document.getElementById('join-code-input').value.trim().toUpperCase();
-  if (!code) return;
-  const snap = await get(ref(db, 'teams/'+code));
-  if (!snap.exists()) {
-    document.getElementById('join-error').classList.remove('hidden');
-    return;
-  }
-  document.getElementById('join-error').classList.add('hidden');
-  await connectToTeam(code);
-};
-
-async function connectToTeam(code) {
-  teamCode = code;
-  localStorage.setItem('teamCode', code);
-  document.getElementById('team-code-btn').textContent = code;
-  document.getElementById('team-code-btn').classList.remove('hidden');
-
-  if (unsubscribe) unsubscribe();
-  unsubscribe = onValue(ref(db, 'teams/'+code), snap => {
-    if (!snap.exists()) { leaveTeamClean(); return; }
-    const data = snap.val();
-    teamData = data;
-    laps = data.laps ? Object.values(data.laps).sort((a,b)=>a.idx-b.idx) : [];
-    currIdx = data.currIdx || 0;
-    // sync cfg
-    if (data.cfg) {
-      if (data.cfg.startHHMM) document.getElementById('cfg-start').value = data.cfg.startHHMM;
-      if (data.cfg.durationH) document.getElementById('cfg-dur').value = data.cfg.durationH;
-      if (data.cfg.alarmMin) document.getElementById('cfg-alarm').value = data.cfg.alarmMin;
-    }
-    populateRiderSelect();
-    render();
+// ── SUGGESTED NEXT ─────────────────────────────────────────────────────────
+function getSuggestedNext(){
+  const rList=riders(),w=weights();
+  if(!Object.keys(w).length||!laps.length)return null;
+  const total=laps.length;
+  let worst=null,worstDiff=-Infinity;
+  rList.forEach(r=>{
+    const diff=(w[r]||0)/100-laps.filter(l=>l.rider===r).length/total;
+    if(diff>worstDiff){worstDiff=diff;worst=r;}
   });
+  return worstDiff>0.05?{rider:worst,diff:Math.round(worstDiff*100)}:null;
+}
 
-  // show main UI
+// ── PAUSE TRACKING ─────────────────────────────────────────────────────────
+function getPauseTimes(){
+  const pauses={};
+  riders().forEach(r=>{pauses[r]=[];});
+  laps.forEach((lap,i)=>{
+    const nextSame=laps.slice(i+1).find(l=>l.rider===lap.rider);
+    if(!nextSame)return;
+    const nextIdx=laps.indexOf(nextSame);
+    const pauseSecs=laps.slice(i+1,nextIdx).reduce((a,l)=>a+l.secs,0);
+    if(pauseSecs>0&&pauses[lap.rider])pauses[lap.rider].push(pauseSecs);
+  });
+  return pauses;
+}
+
+// ── MODAL HELPERS ──────────────────────────────────────────────────────────
+window.showCreateModal=()=>{buildModalWeightRows();document.getElementById('modal-create').classList.remove('hidden');};
+window.closeModal=id=>document.getElementById(id).classList.add('hidden');
+window.showCodeModal=()=>{document.getElementById('modal-code-display').textContent=teamCode||'–';document.getElementById('modal-code').classList.remove('hidden');};
+window.shareCode=()=>{const txt=`12h Rennen Team-Code: ${teamCode}`;if(navigator.share)navigator.share({title:'12h Rennen',text:txt});else{navigator.clipboard?.writeText(teamCode);alert('Code kopiert: '+teamCode);}};
+
+function buildModalWeightRows(){
+  const names=['r0','r1i','r2i','r3i'].map(id=>document.getElementById(id).value.trim()).filter(Boolean);
+  const def=Math.floor(100/names.length),rem=100-def*names.length;
+  document.getElementById('modal-weight-rows').innerHTML=names.map((n,i)=>`
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+      <span style="font-size:13px;font-weight:600;color:${RCOLS[i]};width:70px;flex-shrink:0">${n}</span>
+      <input type="number" id="mw-${i}" value="${i===0?def+rem:def}" min="0" max="100" style="width:56px;text-align:right"/>
+      <span style="font-size:12px;color:var(--text2)">%</span>
+      <input type="number" id="mes-${i}" placeholder="Ø Min." min="1" max="60" style="width:66px;text-align:right"/>
+      <span style="font-size:12px;color:var(--text2)">Min.</span>
+    </div>`).join('');
+}
+
+// ── CONDITIONS ─────────────────────────────────────────────────────────────
+function buildCondChips(){
+  document.getElementById('cond-chips').innerHTML=CONDITIONS.map(c=>`<div class="cond-chip${activeConds.has(c.id)?' active':''}" onclick="toggleCond('${c.id}')">${c.label}</div>`).join('');
+}
+window.toggleCond=id=>{activeConds.has(id)?activeConds.delete(id):activeConds.add(id);buildCondChips();};
+
+// ── CREATE / JOIN ──────────────────────────────────────────────────────────
+window.createTeam=async()=>{
+  const names=['r0','r1i','r2i','r3i'].map(id=>document.getElementById(id).value.trim()).filter(Boolean);
+  if(!names.length)return;
+  const w={},es={};
+  names.forEach((n,i)=>{
+    w[n]=parseInt(document.getElementById('mw-'+i)?.value)||Math.floor(100/names.length);
+    const e=parseFloat(document.getElementById('mes-'+i)?.value)||0;
+    if(e>0)es[n]=e*60;
+  });
+  if(Math.abs(Object.values(w).reduce((a,b)=>a+b,0)-100)>2){document.getElementById('create-sum-warn').classList.remove('hidden');return;}
+  document.getElementById('create-sum-warn').classList.add('hidden');
+  const code=genCode();
+  const{startMs}=getCfg();
+  await set(ref(db,'teams/'+code),{riders:names,weights:w,expectedSecs:es,laps:{},currIdx:0,createdAt:Date.now(),raceStartMs:startMs,cfg:{startHHMM:'08:00',durationH:12,alarmMin:5}});
+  closeModal('modal-create');
+  await connectTo(code);
+};
+
+window.joinTeam=async()=>{
+  const code=document.getElementById('join-input').value.trim().toUpperCase();
+  if(!code)return;
+  const snap=await get(ref(db,'teams/'+code));
+  if(!snap.exists()){document.getElementById('join-err').classList.remove('hidden');return;}
+  document.getElementById('join-err').classList.add('hidden');
+  await connectTo(code);
+};
+
+async function connectTo(code){
+  teamCode=code;localStorage.setItem('teamCode',code);
+  document.getElementById('team-code-btn').textContent=code;
+  document.getElementById('team-code-btn').classList.remove('hidden');
+  if(unsub)unsub();
+  unsub=onValue(ref(db,'teams/'+code),snap=>{
+    if(!snap.exists()){leaveTeamClean();return;}
+    const data=snap.val();
+    teamData=data;
+    laps=data.laps?Object.entries(data.laps).map(([k,v])=>({...v,_key:k})).sort((a,b)=>a.idx-b.idx):[];
+    currIdx=data.currIdx||0;
+    if(data.cfg){
+      if(data.cfg.startHHMM)document.getElementById('cfg-start').value=data.cfg.startHHMM;
+      if(data.cfg.durationH)document.getElementById('cfg-dur').value=data.cfg.durationH;
+      if(data.cfg.alarmMin)document.getElementById('cfg-alarm').value=data.cfg.alarmMin;
+    }
+    populateRiderSelect();buildCondChips();buildWeightCfgRows();render();
+  });
+  await requestNotif();
   document.getElementById('view-home').classList.remove('active');
   document.getElementById('nav').classList.remove('hidden');
   sw('live');
 }
 
-function populateRiderSelect() {
-  const sel = document.getElementById('lap-rider');
-  sel.innerHTML = '<option value="">Auto</option>';
-  riders().forEach(r => { const o=document.createElement('option'); o.value=r; o.textContent=r; sel.appendChild(o); });
+function populateRiderSelect(){
+  const sel=document.getElementById('lap-rider');
+  sel.innerHTML='<option value="">Auto</option>';
+  riders().forEach(r=>{const o=document.createElement('option');o.value=r;o.textContent=r;sel.appendChild(o);});
 }
 
-window.leaveTeam = () => { if(confirm('Team verlassen?')) leaveTeamClean(); };
-function leaveTeamClean() {
-  if (unsubscribe) { unsubscribe(); unsubscribe=null; }
-  teamCode = null; teamData = null; laps = []; currIdx = 0;
+window.leaveTeam=()=>{if(confirm('Team verlassen?'))leaveTeamClean();};
+function leaveTeamClean(){
+  if(unsub){unsub();unsub=null;}
+  teamCode=null;teamData=null;laps=[];currIdx=0;
   localStorage.removeItem('teamCode');
   document.getElementById('team-code-btn').classList.add('hidden');
   document.getElementById('nav').classList.add('hidden');
   ['live','stats','laps','cfg'].forEach(v=>document.getElementById('view-'+v).classList.remove('active'));
   document.getElementById('view-home').classList.add('active');
-  document.getElementById('hdr-sub').textContent = 'Wähle ein Team';
+  document.getElementById('hdr-sub').textContent='Wähle ein Team';
 }
 
-// ── LAPS ─────────────────────────────────────────────────────────────────
-window.addLap = async (dbl) => {
-  if (!teamCode) return;
-  const inp = document.getElementById('lap-input');
-  const ov = document.getElementById('lap-rider').value;
-  const secs = parseLap(inp.value);
-  if (secs < 60 || secs > 3600) { inp.style.borderColor='var(--warn)'; setTimeout(()=>inp.style.borderColor='',1500); return; }
-
-  const riderList = riders();
-  const rIdx = ov ? riderList.indexOf(ov) : currIdx;
-  const ri = rIdx < 0 ? currIdx : rIdx;
-  const rider = riderList[ri];
-  const newIdx = laps.length;
-  const lapKey = 'lap_'+Date.now();
-
-  document.getElementById('sync-status').classList.remove('hidden');
-  await update(ref(db, 'teams/'+teamCode), {
-    ['laps/'+lapKey]: { rider, secs, dbl, idx: newIdx, ts: Date.now() },
-    currIdx: dbl ? ri : (ri+1) % riderList.length
+// ── LAPS ───────────────────────────────────────────────────────────────────
+window.addLap=async(dbl)=>{
+  if(!teamCode)return;
+  const inp=document.getElementById('lap-input');
+  const ov=document.getElementById('lap-rider').value;
+  const secs=parseLap(inp.value);
+  if(secs<60||secs>3600){inp.style.borderColor='var(--warn)';setTimeout(()=>inp.style.borderColor='',1500);return;}
+  const rList=riders();
+  const ri=ov?Math.max(0,rList.indexOf(ov)):currIdx;
+  const lapKey='lap_'+Date.now();
+  await update(ref(db,'teams/'+teamCode),{
+    ['laps/'+lapKey]:{rider:rList[ri],secs,dbl,conds:[...activeConds],idx:laps.length,ts:Date.now()},
+    currIdx:dbl?ri:(ri+1)%rList.length
   });
-  document.getElementById('sync-status').classList.add('hidden');
-  inp.value = '';
-  document.getElementById('lap-rider').value = '';
+  inp.value='';document.getElementById('lap-rider').value='';activeConds.clear();buildCondChips();
 };
 
-window.removeLap = async (lapKey) => {
-  if (!teamCode) return;
-  // Recalculate currIdx based on remaining laps
-  const remaining = laps.filter(l=>l._key !== lapKey);
-  const newCurrIdx = remaining.length > 0
-    ? (riders().indexOf(remaining[remaining.length-1].rider)+1) % riders().length
-    : 0;
-  await update(ref(db, 'teams/'+teamCode), { currIdx: newCurrIdx });
-  await remove(ref(db, 'teams/'+teamCode+'/laps/'+lapKey));
+window.removeLap=async key=>{
+  if(!teamCode)return;
+  const rem=laps.filter(l=>l._key!==key);
+  const newIdx=rem.length?(riders().indexOf(rem[rem.length-1].rider)+1)%riders().length:0;
+  await update(ref(db,'teams/'+teamCode),{currIdx:newIdx});
+  await remove(ref(db,'teams/'+teamCode+'/laps/'+key));
 };
 
-window.resetLaps = async () => {
-  if (!teamCode || !confirm('Alle Runden löschen?')) return;
-  await update(ref(db, 'teams/'+teamCode), { laps: {}, currIdx: 0 });
-};
+window.resetLaps=async()=>{if(!teamCode||!confirm('Alle Runden löschen?'))return;await update(ref(db,'teams/'+teamCode),{laps:{},currIdx:0});};
 
-// ── RENDER ────────────────────────────────────────────────────────────────
-function render() {
-  const { startMs, durationMs, alarmMin } = getCfg();
-  const elapsed = totalSecs();
-  const elapsedMs = elapsed * 1000;
-  const remMs = Math.max(0, durationMs - elapsedMs);
-  const pct = Math.min(100, elapsedMs/durationMs*100);
-
-  const now = new Date();
-  document.getElementById('s-clock').textContent = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-  document.getElementById('s-laps').textContent = laps.length;
-  document.getElementById('s-el').textContent = fmtDur(elapsedMs);
-  document.getElementById('s-rem').textContent = fmtDur(remMs);
-  document.getElementById('prg').style.width = pct.toFixed(1)+'%';
-  document.getElementById('hdr-sub').textContent = 'Start 08:00 · Ende '+fmtHHMM(startMs+durationMs)+' · '+laps.length+' Runden';
-
-  const riderList = riders();
-  const curr = riderList[currIdx] || riderList[0];
-  document.getElementById('c-av').style.cssText = 'width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;'+riderAvStyle(curr);
-  document.getElementById('c-av').textContent = riderInitials(curr);
-  document.getElementById('c-nm').textContent = curr;
-  const lapStartMs = laps.length ? startMs+(elapsed-laps[laps.length-1].secs)*1000 : startMs;
-  document.getElementById('c-sb').textContent = 'Runde '+(laps.length+1)+' · seit ~'+fmtHHMM(lapStartMs);
-
-  const nIdx = (currIdx+1) % riderList.length;
-  const nxt = riderList[nIdx];
-  document.getElementById('n-av').style.cssText = 'width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;'+riderAvStyle(nxt);
-  document.getElementById('n-av').textContent = riderInitials(nxt);
-  document.getElementById('n-nm').textContent = nxt;
-  const avgC = avgFor(curr) || 17*60;
-  const readyIn = Math.max(1, Math.round(avgC/60) - alarmMin);
-  document.getElementById('n-sb').textContent = 'Ø '+fmtSecs(avgC)+' · Bereit in ~'+readyIn+' Min.';
-
-  const ga = globalAvg() || 17*60;
-  const remSecs = remMs/1000;
-  const lastWarn = document.getElementById('last-warn');
-  if (remSecs > 0 && remSecs < ga*2) {
-    lastWarn.classList.remove('hidden');
-    const pl = Math.floor(remSecs/ga);
-    document.getElementById('last-txt').textContent = pl<=1
-      ? 'Letzte mögliche Runde! ~'+Math.round(remSecs/60)+' Min. verbleibend.'
-      : 'Nur noch ~'+pl+' Runden möglich ('+Math.round(remSecs/60)+' Min.)';
-  } else { lastWarn.classList.add('hidden'); }
-
-  renderStats(remSecs, ga, riderList);
-  renderLaps(startMs);
-  renderTeamInfo(riderList);
+// ── WEIGHT CFG ─────────────────────────────────────────────────────────────
+function buildWeightCfgRows(){
+  const rList=riders(),w=weights(),es=expSecs();
+  document.getElementById('weight-cfg-rows').innerHTML=rList.map((r,i)=>`
+    <div class="weight-row">
+      <span class="weight-name" style="color:${RCOLS[i]}">${r}</span>
+      <input type="number" id="wcfg-w-${i}" value="${w[r]||0}" min="0" max="100" style="width:54px;text-align:right" onchange="saveWeights()"/> <span style="font-size:12px;color:var(--text2)">%</span>
+      <input type="number" id="wcfg-s-${i}" value="${es[r]?Math.round(es[r]/60):''}" placeholder="Ø Min." min="1" max="60" style="width:62px;text-align:right" onchange="saveWeights()"/> <span style="font-size:12px;color:var(--text2)">Min.</span>
+    </div>`).join('');
 }
 
-function renderStats(remSecs, ga, riderList) {
-  const counts = riderList.map(r=>laps.filter(l=>l.rider===r).length);
-  const total = laps.length;
-  const maxC = Math.max(...counts, 1);
-
-  // Bar chart – laps done
-  let barsHtml = '';
-  riderList.forEach((r,i) => {
-    const c = counts[i];
-    const pct = Math.round(c/maxC*100);
-    const pctTot = total ? Math.round(c/total*100) : 0;
-    const col = RCOLS[i]||'#888';
-    barsHtml += `<div class="bar-row">
-      <span class="bar-lbl" style="color:${col}">${r}</span>
-      <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${col}">${c>0?c:''}</div></div>
-      <span class="bar-cnt">${c} <span style="font-size:10px;color:var(--text3)">${pctTot}%</span></span>
-    </div>`;
+window.saveWeights=async()=>{
+  if(!teamCode)return;
+  const rList=riders();
+  const w={},es={};
+  rList.forEach((r,i)=>{
+    w[r]=parseInt(document.getElementById('wcfg-w-'+i)?.value)||0;
+    const s=parseFloat(document.getElementById('wcfg-s-'+i)?.value)||0;
+    if(s>0)es[r]=s*60;
   });
-  document.getElementById('rider-bars').innerHTML = barsHtml || '<span style="font-size:13px;color:var(--text2)">–</span>';
+  await update(ref(db,'teams/'+teamCode),{weights:w,expectedSecs:es});
+};
+
+// ── CFG SYNC ───────────────────────────────────────────────────────────────
+async function syncCfg(){if(!teamCode)return;await update(ref(db,'teams/'+teamCode+'/cfg'),{startHHMM:document.getElementById('cfg-start').value,durationH:parseInt(document.getElementById('cfg-dur').value),alarmMin:parseInt(document.getElementById('cfg-alarm').value)});}
+['cfg-start','cfg-dur','cfg-alarm'].forEach(id=>document.getElementById(id).addEventListener('change',syncCfg));
+
+// ── RENDER ─────────────────────────────────────────────────────────────────
+function render(){
+  const{startMs,durationMs,alarmMin}=getCfg();
+  const elapsed=totalLapSecs();
+  const remMs=Math.max(0,durationMs-elapsed*1000);
+  const pct=Math.min(100,elapsed*1000/durationMs*100);
+  const now=new Date();
+
+  document.getElementById('s-clock').textContent=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('s-laps').textContent=laps.length;
+  document.getElementById('s-el').textContent=fmtDur(elapsed*1000);
+  document.getElementById('s-rem').textContent=fmtDur(remMs);
+  document.getElementById('prg').style.width=pct.toFixed(1)+'%';
+  document.getElementById('hdr-sub').textContent='Start 08:00 · Ende '+fmtHHMM(startMs+durationMs)+' · '+laps.length+' Runden';
+
+  const rList=riders();
+  if(!rList.length)return;
+  const curr=rList[currIdx]||rList[0];
+
+  // Current rider
+  const cav=document.getElementById('c-av');cav.style.cssText=avStyle(curr);cav.textContent=riderInit(curr);
+  document.getElementById('c-nm').textContent=curr;
+  const lapStartMs=laps.length?startMs+(elapsed-laps[laps.length-1].secs)*1000:startMs;
+  document.getElementById('c-sb').textContent='Runde '+(laps.length+1)+' · seit ~'+fmtHHMM(lapStartMs);
+
+  // Live countdown
+  updateCountdownDisplay(alarmMin);
+
+  // Next rider
+  const nIdx=(currIdx+1)%rList.length;
+  const nxt=rList[nIdx];
+  const nav2=document.getElementById('n-av');nav2.style.cssText=avStyle(nxt);nav2.textContent=riderInit(nxt);
+  document.getElementById('n-nm').textContent=nxt;
+  const estC=avgFor(curr)||expSecs()[curr]||(globalAvg()||17*60);
+  document.getElementById('n-sb').textContent='Ø '+fmtSecs(estC)+' · bereit nach Ankunft';
+
+  // Last lap warning
+  const ga=globalAvg()||17*60;
+  const remSecs=remMs/1000;
+  const lw=document.getElementById('last-warn');
+  if(remSecs>0&&remSecs<ga*2){lw.classList.remove('hidden');const pl=Math.floor(remSecs/ga);document.getElementById('last-txt').textContent=pl<=1?'Letzte mögliche Runde! ~'+Math.round(remSecs/60)+' Min. verbleibend.':'Nur noch ~'+pl+' Runden möglich ('+Math.round(remSecs/60)+' Min.)';}
+  else lw.classList.add('hidden');
+
+  // Suggested next
+  const sug=getSuggestedNext();const sw2=document.getElementById('sug-warn');
+  if(sug&&sug.rider!==curr){sw2.classList.remove('hidden');document.getElementById('sug-txt').textContent=`Tipp: ${sug.rider} sollte als Nächstes fahren (${sug.diff}% unter Soll)`;}
+  else sw2.classList.add('hidden');
+
+  renderStats(remSecs,ga,rList);renderLaps(startMs);renderTeamInfo(rList);
+}
+
+function updateCountdownDisplay(alarmMin){
+  const cd=getLiveCountdown();
+  const cdEl=document.getElementById('countdown');
+  const cdLbl=document.getElementById('countdown-lbl');
+  const alarmBox=document.getElementById('alarm-box');
+  if(!cd){cdEl.textContent='–:––';cdLbl.textContent='noch keine Runden';alarmBox.classList.add('hidden');return;}
+  const{secsLeft,etaWall}=cd;
+  const al=alarmMin||5;
+  cdEl.textContent=fmtCountdown(Math.max(0,secsLeft));
+  cdEl.style.color=secsLeft<=0?'var(--warn)':secsLeft<=al*60?'var(--warn)':'var(--accent)';
+  cdLbl.textContent=secsLeft<=0?'überfällig — kommt gleich!':'Ankunft ~'+fmtHHMM(etaWall);
+  const nxt=riders()[(currIdx+1)%riders().length];
+  if(secsLeft>0&&secsLeft<=al*60){
+    alarmBox.classList.remove('hidden');
+    document.getElementById('alarm-txt').textContent=nxt+': jetzt bereit machen! Ankunft in ~'+Math.round(secsLeft/60)+' Min.';
+    checkAlarm(secsLeft,al);
+  }else if(secsLeft<=0){
+    alarmBox.classList.remove('hidden');
+    document.getElementById('alarm-txt').textContent=nxt+': Wechsel steht bevor!';
+  }else alarmBox.classList.add('hidden');
+}
+
+function renderStats(remSecs,ga,rList){
+  const counts=rList.map(r=>laps.filter(l=>l.rider===r).length);
+  const total=laps.length,maxC=Math.max(...counts,1);
+  const w=weights();
+
+  // Bars done
+  document.getElementById('rider-bars').innerHTML=rList.map((r,i)=>{
+    const c=counts[i],pct=Math.round(c/maxC*100),pctTot=total?Math.round(c/total*100):0,col=RCOLS[i]||'#888';
+    return`<div class="bar-row"><span class="bar-lbl" style="color:${col}">${r}</span><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${col}">${c>0?c:''}</div></div><span class="bar-cnt">${c} <span style="font-size:10px;color:var(--text3)">${pctTot}%</span></span></div>`;
+  }).join('')||'–';
+
+  // Weight status
+  document.getElementById('weight-status').innerHTML=Object.keys(w).length&&total>0?rList.map((r,i)=>{
+    const tgt=w[r]||0,act=total?Math.round(counts[i]/total*100):0,diff=act-tgt,col=RCOLS[i]||'#888';
+    const cls=diff>3?'wi-over':diff<-3?'wi-under':'wi-ok';
+    const txt=diff>3?'↑ '+diff+'% über Soll':diff<-3?'↓ '+Math.abs(diff)+'% unter Soll':'✓ Im Soll';
+    return`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px;font-weight:600;color:${col};width:70px">${r}</span><span style="font-size:12px;color:var(--text2);flex:1">${act}% / ${tgt}% Soll</span><span class="${cls}">${txt}</span></div>`;
+  }).join(''):'';
 
   // Forecast
-  let fHtml = '';
-  if (ga && remSecs > 0) {
-    riderList.forEach((r,i) => {
-      const avg = avgFor(r) || ga;
-      const remForRider = Math.round(remSecs / avg / riderList.length);
-      const col = RCOLS[i]||'#888';
-      const maxFc = Math.max(Math.round(remSecs/ga/riderList.length)*1.5, 1);
-      const pct = Math.min(100, remForRider/maxFc*100);
-      fHtml += `<div class="bar-row">
-        <span class="bar-lbl" style="color:${col}">${r}</span>
-        <div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${col};opacity:.7">${remForRider>0?'~'+remForRider:''}</div></div>
-        <span class="bar-cnt">~${remForRider}</span>
-      </div>`;
-    });
-  } else { fHtml='<span style="font-size:13px;color:var(--text2)">Noch keine Daten.</span>'; }
-  document.getElementById('forecast-bars').innerHTML = fHtml;
+  document.getElementById('forecast-bars').innerHTML=ga&&remSecs>0?rList.map((r,i)=>{
+    const avg=avgFor(r)||expSecs()[r]||ga,rem=Math.round(remSecs/avg/rList.length),col=RCOLS[i]||'#888';
+    const pct=Math.min(100,rem/Math.max(remSecs/ga/rList.length,1)*100);
+    return`<div class="bar-row"><span class="bar-lbl" style="color:${col}">${r}</span><div class="bar-bg"><div class="bar-fill" style="width:${pct.toFixed(0)}%;background:${col};opacity:.7">${rem>0?'~'+rem:''}</div></div><span class="bar-cnt">~${rem}</span></div>`;
+  }).join(''):'<span style="font-size:13px;color:var(--text2)">Noch keine Daten.</span>';
 
-  // Avg times
-  let avgHtml = '';
-  riderList.forEach((r,i) => {
-    const a = avgFor(r);
-    const cnt = laps.filter(l=>l.rider===r).length;
-    const col = RCOLS[i]||'#888';
-    avgHtml += `<div class="srow"><label style="color:${col};font-weight:600">${r}</label><span style="font-size:13px">${a ? fmtSecs(a)+' Ø ('+cnt+' Rdn.)' : '–'}</span></div>`;
-  });
-  document.getElementById('avg-rows').innerHTML = avgHtml;
+  // Avg with conditions
+  document.getElementById('avg-rows').innerHTML=rList.map((r,i)=>{
+    const a=avgFor(r),cnt=laps.filter(l=>l.rider===r).length,col=RCOLS[i]||'#888';
+    const cBreak=CONDITIONS.map(c=>{const ca=avgFor(r,c.id);return ca?c.label.split(' ')[0]+' '+fmtSecs(ca):null;}).filter(Boolean).join(' · ');
+    return`<div class="srow" style="flex-direction:column;align-items:flex-start;gap:2px"><div style="display:flex;width:100%;justify-content:space-between"><label style="color:${col};font-weight:600">${r}</label><span style="font-size:13px">${a?fmtSecs(a)+' Ø ('+cnt+' Rdn.)':'–'}</span></div>${cBreak?`<div style="font-size:11px;color:var(--text3)">${cBreak}</div>`:''}</div>`;
+  }).join('');
+
+  // Pauses
+  const pauses=getPauseTimes();
+  document.getElementById('pause-rows').innerHTML=rList.map((r,i)=>{
+    const ps=pauses[r]||[],avgP=ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:null,col=RCOLS[i]||'#888';
+    return`<div class="srow"><label style="color:${col};font-weight:600">${r}</label><span style="font-size:13px">${avgP?fmtSecs(avgP)+' Ø Pause ('+ps.length+'x)':'–'}</span></div>`;
+  }).join('');
 
   // Diagnosis
-  const { durationMs, startMs } = getCfg();
-  if (!laps.length) {
-    document.getElementById('diag-box').textContent = '📊 Noch keine Runden — Prognose ab erster Runde.';
-    document.getElementById('diag-detail').innerHTML = '';
-  } else {
-    const totalEst = Math.floor(durationMs/1000/ga);
-    const perRider = Math.round(totalEst/riderList.length);
-    document.getElementById('diag-box').textContent = `🏁 Prognose: ~${totalEst} Runden total (Ø ${fmtSecs(ga)})`;
-    document.getElementById('diag-detail').innerHTML = riderList.map((r,i)=>`<span style="color:${RCOLS[i]}">${r}</span>: ~${Math.round(totalEst/riderList.length)} Runden`).join(' &nbsp;·&nbsp; ');
+  const{durationMs,startMs}=getCfg();
+  if(!laps.length){document.getElementById('diag-box').textContent='📊 Noch keine Runden — Prognose ab erster Runde.';document.getElementById('diag-detail').innerHTML='';}
+  else{
+    const totalEst=Math.floor(durationMs/1000/ga);
+    document.getElementById('diag-box').textContent=`🏁 ~${totalEst} Runden total · Ø ${fmtSecs(ga)} · Ende ${fmtHHMM(startMs+durationMs)}`;
+    document.getElementById('diag-detail').innerHTML=Object.keys(w).length?rList.map((r,i)=>`<span style="color:${RCOLS[i]}">${r}</span>: ~${Math.round(totalEst*(w[r]||0)/100)} Runden (${w[r]||0}%)`).join(' &nbsp;·&nbsp; '):'';
   }
 }
 
-function renderLaps(startMs) {
-  const el = document.getElementById('lap-list');
-  if (!laps.length) { el.innerHTML='<span style="font-size:13px;color:var(--text2)">Noch keine Runden.</span>'; return; }
-  let html='', cum=0;
-  laps.forEach((l,i) => {
-    cum += l.secs;
-    const abs = fmtHHMM(startMs+cum*1000);
-    const col = riderColor(l.rider);
-    const key = l._key || '';
-    html += `<div class="lap-r">
-      <span class="lap-num">${i+1}</span>
-      ${l.dbl?'<span class="lap-dbl">2x</span>':''}
-      <span style="flex:0 0 68px;color:${col};font-weight:600">${l.rider}</span>
-      <span style="flex:1">${fmtSecs(l.secs)}</span>
-      <span style="font-size:12px;color:var(--text2);margin-right:8px">${abs}</span>
-      <button class="btn-ghost btn-danger" onclick="removeLap('${key}')" style="padding:3px 8px;font-size:11px">✕</button>
-    </div>`;
+function renderLaps(startMs){
+  const el=document.getElementById('lap-list');
+  if(!laps.length){el.innerHTML='<span style="font-size:13px;color:var(--text2)">Noch keine Runden.</span>';return;}
+  let html='',cum=0;
+  laps.forEach((l,i)=>{
+    cum+=l.secs;
+    const col=riderCol(l.rider);
+    const condStr=l.conds?.map(id=>CONDITIONS.find(c=>c.id===id)?.label.split(' ')[0]||'').join('')||'';
+    html+=`<div class="lap-r"><span style="color:var(--text3);width:20px;font-size:12px">${i+1}</span>${l.dbl?'<span style="font-size:10px;background:var(--bg3);border-radius:4px;padding:1px 4px;color:var(--text2)">2x</span>':''}<span style="flex:0 0 64px;color:${col};font-weight:600">${l.rider}</span><span style="flex:1">${fmtSecs(l.secs)}</span>${condStr?`<span style="font-size:12px">${condStr}</span>`:''}<span style="font-size:12px;color:var(--text2);margin:0 6px">${fmtHHMM(startMs+cum*1000)}</span><button class="btn-ghost btn-danger" onclick="removeLap('${l._key||''}')" style="padding:3px 7px;font-size:11px">✕</button></div>`;
   });
-  el.innerHTML = html;
+  el.innerHTML=html;
 }
 
-function renderTeamInfo(riderList) {
-  let html = '';
-  riderList.forEach((r,i) => {
-    const col = RCOLS[i]||'#888';
-    const pos = ['Startet 1.','2. Fahrer','3. Fahrer'][i]||'';
-    html += `<div class="srow"><label style="color:${col};font-weight:600">${r}</label><span style="font-size:12px;color:var(--text2)">${pos}</span></div>`;
-  });
-  document.getElementById('team-info-rows').innerHTML = html;
+function renderTeamInfo(rList){
+  const w=weights();
+  document.getElementById('team-info-rows').innerHTML=rList.map((r,i)=>`<div class="srow"><label style="color:${RCOLS[i]};font-weight:600">${r}</label><span style="font-size:12px;color:var(--text2)">${['1. Start','2. Fahrer','3. Fahrer','4. Fahrer'][i]||''} · ${w[r]||0}% Anteil</span></div>`).join('');
 }
 
-// ── NAV ───────────────────────────────────────────────────────────────────
-window.sw = (tab) => {
-  ['live','stats','laps','cfg'].forEach(t => {
-    document.getElementById('view-'+t).classList.toggle('active', t===tab);
-    document.getElementById('nav-'+t).classList.toggle('active', t===tab);
-  });
-};
+// ── NAV ────────────────────────────────────────────────────────────────────
+window.sw=tab=>{['live','stats','laps','cfg'].forEach(t=>{document.getElementById('view-'+t).classList.toggle('active',t===tab);document.getElementById('nav-'+t).classList.toggle('active',t===tab);});};
 
-// ── CLOCK ─────────────────────────────────────────────────────────────────
-setInterval(() => {
-  const now = new Date();
-  const el = document.getElementById('s-clock');
-  if (el) el.textContent = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-}, 10000);
+// ── 1-SECOND TICKER ────────────────────────────────────────────────────────
+setInterval(()=>{
+  const now=new Date();
+  const cl=document.getElementById('s-clock');
+  if(cl)cl.textContent=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  if(laps.length&&teamData){
+    const{alarmMin}=getCfg();
+    updateCountdownDisplay(alarmMin);
+  }
+},1000);
 
-// ── KEYBOARD ─────────────────────────────────────────────────────────────
-document.getElementById('lap-input').addEventListener('keydown', e => { if(e.key==='Enter') window.addLap(false); });
-document.getElementById('join-code-input').addEventListener('keydown', e => { if(e.key==='Enter') window.joinTeam(); });
-document.getElementById('join-code-input').addEventListener('input', e => { e.target.value=e.target.value.toUpperCase(); });
+// ── KEYBOARD ───────────────────────────────────────────────────────────────
+document.getElementById('lap-input').addEventListener('keydown',e=>{if(e.key==='Enter')window.addLap(false);});
+document.getElementById('join-input').addEventListener('keydown',e=>{if(e.key==='Enter')window.joinTeam();});
+document.getElementById('join-input').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase();});
+['r0','r1i','r2i','r3i'].forEach(id=>document.getElementById(id)?.addEventListener('input',buildModalWeightRows));
 
-// ── CFG SYNC ──────────────────────────────────────────────────────────────
-async function syncCfg() {
-  if (!teamCode) return;
-  await update(ref(db, 'teams/'+teamCode+'/cfg'), {
-    startHHMM: document.getElementById('cfg-start').value,
-    durationH: parseInt(document.getElementById('cfg-dur').value),
-    alarmMin: parseInt(document.getElementById('cfg-alarm').value)
-  });
-}
-['cfg-start','cfg-dur','cfg-alarm'].forEach(id => document.getElementById(id).addEventListener('change', syncCfg));
-
-// ── ATTACH KEYS TO LAPS ───────────────────────────────────────────────────
-// We need to store the Firebase key alongside each lap for deletion
-// Patch onValue to attach keys
-// Override the onValue handler to attach keys
-async function connectToTeamPatched(code) {
-  teamCode = code;
-  localStorage.setItem('teamCode', code);
-  document.getElementById('team-code-btn').textContent = code;
-  document.getElementById('team-code-btn').classList.remove('hidden');
-
-  if (unsubscribe) unsubscribe();
-  unsubscribe = onValue(ref(db, 'teams/'+code), snap => {
-    if (!snap.exists()) { leaveTeamClean(); return; }
-    const data = snap.val();
-    teamData = data;
-    if (data.laps) {
-      laps = Object.entries(data.laps)
-        .map(([k,v]) => ({...v, _key: k}))
-        .sort((a,b) => a.idx-b.idx);
-    } else { laps = []; }
-    currIdx = data.currIdx || 0;
-    if (data.cfg) {
-      if (data.cfg.startHHMM) document.getElementById('cfg-start').value = data.cfg.startHHMM;
-      if (data.cfg.durationH) document.getElementById('cfg-dur').value = data.cfg.durationH;
-      if (data.cfg.alarmMin) document.getElementById('cfg-alarm').value = data.cfg.alarmMin;
-    }
-    populateRiderSelect();
-    render();
-  });
-
-  document.getElementById('view-home').classList.remove('active');
-  document.getElementById('nav').classList.remove('hidden');
-  sw('live');
-}
-
-// Override createTeam and joinTeam to use patched version
-window.createTeam = async () => {
-  const r1 = document.getElementById('r1').value.trim();
-  const r2 = document.getElementById('r2').value.trim();
-  const r3 = document.getElementById('r3').value.trim();
-  if (!r1) return;
-  const riderList = [r1,r2,r3].filter(Boolean);
-  const code = genCode();
-  const data = { riders: riderList, laps: {}, currIdx: 0, createdAt: Date.now(), cfg: { startHHMM:'08:00', durationH:12, alarmMin:5 } };
-  await set(ref(db, 'teams/'+code), data);
-  closeModal('modal-create');
-  await connectToTeamPatched(code);
-};
-
-window.joinTeam = async () => {
-  const code = document.getElementById('join-code-input').value.trim().toUpperCase();
-  if (!code) return;
-  const snap = await get(ref(db, 'teams/'+code));
-  if (!snap.exists()) { document.getElementById('join-error').classList.remove('hidden'); return; }
-  document.getElementById('join-error').classList.add('hidden');
-  await connectToTeamPatched(code);
-};
-
-// ── AUTO-REJOIN ───────────────────────────────────────────────────────────
-if (teamCode) {
-  connectToTeamPatched(teamCode);
-} else {
-  document.getElementById('hdr-sub').textContent = 'Wähle ein Team';
-}
+// ── AUTO-REJOIN ────────────────────────────────────────────────────────────
+if(teamCode)connectTo(teamCode);
 </script>
 </body>
 </html>
